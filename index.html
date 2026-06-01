@@ -69,7 +69,7 @@ body{
 body:hover #cursor-ring{opacity:1}
 .cursor-expand #cursor-ring{width:60px!important;height:60px!important;border-color:rgba(200,169,110,0.2)!important}
 
-/* ─── INTRO SCREEN ───────────────────────────────────── */
+
 #intro{
   position:fixed;inset:0;background:var(--black);
   z-index:8000;display:flex;align-items:center;justify-content:center;
@@ -83,7 +83,7 @@ body:hover #cursor-ring{opacity:1}
   to{opacity:0;pointer-events:none}
 }
 
-/* ORION SVG LOGO — drawn as constellation */
+
 .intro-logo-wrap{
   display:flex;flex-direction:column;align-items:center;gap:1.4rem;
 }
@@ -128,14 +128,14 @@ body:hover #cursor-ring{opacity:1}
 }
 @keyframes progressLoad{to{width:100%}}
 
-/* ─── SCROLL PROGRESS ────────────────────────────────── */
+
 #scroll-prog{
   position:fixed;top:0;left:0;height:1px;
   background:linear-gradient(90deg,var(--gold),var(--gold2));
   z-index:7000;width:0;pointer-events:none;
 }
 
-/* ─── NAV ─────────────────────────────────────────────── */
+
 nav{
   position:fixed;top:0;left:0;right:0;z-index:500;
   height:72px;padding:0 3rem;
@@ -183,7 +183,7 @@ nav.scrolled{
 }
 .nav-btn-cta:hover{background:var(--gold2);transform:translateY(-1px)}
 
-/* ─── HERO ─────────────────────────────────────────────── */
+
 .hero{
   position:relative;height:100vh;min-height:700px;
   display:flex;flex-direction:column;align-items:center;
@@ -278,7 +278,7 @@ nav.scrolled{
   letter-spacing:.18em;text-transform:uppercase;color:var(--white3);
 }
 
-/* LOGOS STRIP */
+
 .trust-strip{
   background:var(--surface);border-top:1px solid var(--border);
   border-bottom:1px solid var(--border);
@@ -302,7 +302,7 @@ nav.scrolled{
 }
 .trust-sep{width:4px;height:4px;background:var(--border2);border-radius:50%;flex-shrink:0}
 
-/* ─── SECTION BASE ───────────────────────────────────── */
+
 section{padding:7rem 0}
 .container{max-width:1200px;margin:0 auto;padding:0 3rem}
 .section-label{
@@ -326,7 +326,7 @@ section{padding:7rem 0}
 }
 .tc{text-align:center}.tc .section-sub{margin:1rem auto 0}
 
-/* ─── REVEAL ─────────────────────────────────────────── */
+
 .reveal{
   opacity:0;transform:translateY(28px);
   transition:opacity .85s var(--ease-out),transform .85s var(--ease-out);
@@ -336,7 +336,7 @@ section{padding:7rem 0}
 .reveal.d3{transition-delay:.32s}.reveal.d4{transition-delay:.44s}
 .reveal.d5{transition-delay:.56s}
 
-/* ─── ABOUT / INTRO TEXT ─────────────────────────────── */
+
 .about-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:5rem;
   align-items:center;
@@ -386,7 +386,7 @@ section{padding:7rem 0}
   margin-top:.3rem;font-weight:300;
 }
 
-/* ─── FEATURE CARDS ──────────────────────────────────── */
+
 .features-section{background:var(--off-black)}
 .features-grid{
   display:grid;
@@ -433,7 +433,7 @@ section{padding:7rem 0}
   background:var(--gold);opacity:.5;
 }
 
-/* ─── PHOTO GRID ─────────────────────────────────────── */
+
 .photo-grid-section{overflow:hidden;padding:0}
 .photo-row{
   display:flex;gap:0;
@@ -468,7 +468,7 @@ section{padding:7rem 0}
   border-bottom:1px solid var(--border);
 }
 
-/* ─── AI SECTION ─────────────────────────────────────── */
+
 .ai-section{
   background:var(--black);
   position:relative;overflow:hidden;
@@ -562,7 +562,7 @@ section{padding:7rem 0}
 }
 .ai-feat-desc{font-size:.84rem;color:var(--white2);line-height:1.7;font-weight:300}
 
-/* ─── DASHBOARD SHOWCASE ─────────────────────────────── */
+
 .dash-section{background:var(--off-black)}
 .dash-showcase{
   margin-top:4rem;
@@ -660,7 +660,7 @@ section{padding:7rem 0}
   font-family:var(--f-mono);font-size:.6rem;
 }
 
-/* ─── IMAGE BENTO ────────────────────────────────────── */
+
 .bento-section{background:var(--black);padding:6rem 0}
 .bento-grid{
   display:grid;
@@ -693,7 +693,7 @@ section{padding:7rem 0}
   color:var(--white);letter-spacing:.06em;
 }
 
-/* ─── INDUSTRIES ─────────────────────────────────────── */
+
 .industries-section{background:var(--off-black)}
 .ind-pills{
   display:flex;gap:.5rem;flex-wrap:wrap;margin:2.5rem 0;
@@ -758,7 +758,7 @@ section{padding:7rem 0}
 }
 .is-lbl{font-size:.72rem;color:var(--white3);margin-top:.2rem}
 
-/* ─── TESTIMONIALS ────────────────────────────────────── */
+
 .proof-section{
   background:var(--black);
   position:relative;
@@ -808,7 +808,7 @@ section{padding:7rem 0}
 }
 .tm-lbl{font-size:.68rem;color:var(--white3);font-family:var(--f-mono);letter-spacing:.06em}
 
-/* ─── PRICING ─────────────────────────────────────────── */
+
 .pricing-section{background:var(--off-black)}
 .price-toggle{
   display:flex;align-items:center;gap:1rem;
@@ -892,7 +892,7 @@ section{padding:7rem 0}
 }
 .pc-btn-fill:hover{background:var(--gold2);box-shadow:0 8px 24px rgba(200,169,110,.25)}
 
-/* ─── INTEGRATIONS ────────────────────────────────────── */
+
 .integrations-section{background:var(--black);overflow:hidden}
 .int-grid{
   display:grid;grid-template-columns:repeat(6,1fr);
@@ -912,7 +912,7 @@ section{padding:7rem 0}
   font-family:var(--f-mono);letter-spacing:.04em;
 }
 
-/* ─── CTA ─────────────────────────────────────────────── */
+
 .cta-section{
   position:relative;overflow:hidden;padding:8rem 0;
   text-align:center;
@@ -941,7 +941,7 @@ section{padding:7rem 0}
   text-transform:uppercase;
 }
 
-/* ─── FOOTER ──────────────────────────────────────────── */
+
 footer{
   background:var(--off-black);border-top:1px solid var(--border);
   padding:4rem 0 2.5rem;
@@ -989,7 +989,7 @@ footer{
 .footer-legal a{font-size:.72rem;color:var(--white3);font-family:var(--f-mono)}
 .footer-legal a:hover{color:var(--white2)}
 
-/* ─── MISC ────────────────────────────────────────────── */
+
 .gold{color:var(--gold)}
 .divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
 
@@ -1015,37 +1015,37 @@ footer{
 </head>
 <body>
 
-<!-- CURSORS -->
+
 <div id="cursor-dot"></div>
 <div id="cursor-ring"></div>
 
-<!-- INTRO SCREEN -->
+
 <div id="intro">
   <div class="intro-logo-wrap">
-    <!-- ORION Constellation Logo -->
+    
     <svg class="intro-logo-svg" width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Belt stars (three in a row — Alnitak, Alnilam, Mintaka) -->
+
       <circle cx="40" cy="60" r="3.5" fill="#c8a96e"/>
       <circle cx="60" cy="60" r="3" fill="#c8a96e"/>
       <circle cx="80" cy="60" r="3.5" fill="#c8a96e"/>
-      <!-- Belt lines -->
+      
       <line x1="43.5" y1="60" x2="57" y2="60" stroke="#c8a96e" stroke-width=".7" stroke-opacity=".4"/>
       <line x1="63" y1="60" x2="76.5" y2="60" stroke="#c8a96e" stroke-width=".7" stroke-opacity=".4"/>
-      <!-- Betelgeuse (top left) -->
+      
       <circle cx="26" cy="32" r="5" fill="#c8a96e" fill-opacity=".9"/>
-      <!-- Bellatrix (top right) -->
+     
       <circle cx="90" cy="36" r="3.5" fill="#c8a96e" fill-opacity=".75"/>
-      <!-- Rigel (bottom right) -->
+      
       <circle cx="88" cy="88" r="4.5" fill="#c8a96e" fill-opacity=".85"/>
-      <!-- Saiph (bottom left) -->
+      
       <circle cx="30" cy="88" r="3.5" fill="#c8a96e" fill-opacity=".7"/>
-      <!-- Connecting lines (constellation) -->
+      
       <line x1="26" y1="35" x2="40" y2="57.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
       <line x1="90" y1="38.5" x2="80" y2="57.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
       <line x1="40" y1="62.5" x2="30" y2="85.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
       <line x1="80" y1="62.5" x2="88" y2="84.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
       <line x1="26" y1="32" x2="90" y2="36" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".15"/>
-      <!-- Tiny sparkle stars in bg -->
+      
       <circle cx="10" cy="15" r="1" fill="#c8a96e" fill-opacity=".3"/>
       <circle cx="105" cy="20" r=".8" fill="#c8a96e" fill-opacity=".25"/>
       <circle cx="15" cy="75" r="1" fill="#c8a96e" fill-opacity=".2"/>
@@ -1058,10 +1058,10 @@ footer{
   <div class="intro-progress"></div>
 </div>
 
-<!-- SCROLL PROGRESS -->
+
 <div id="scroll-prog"></div>
 
-<!-- NAV -->
+
 <nav id="mainNav">
   <div class="nav-logo">
     <svg class="nav-logo-svg" width="28" height="28" viewBox="0 0 120 120" fill="none">
@@ -1094,9 +1094,6 @@ footer{
   </div>
 </nav>
 
-<!-- ══════════════════════════════════════════
-     HERO
-══════════════════════════════════════════ -->
 <section class="hero">
   <div class="hero-bg-img"></div>
   <div class="hero-overlay"></div>
@@ -1109,7 +1106,7 @@ footer{
       Run your restaurant<br>
       like it's <em>alive.</em>
     </h1>
-    <p class="hero-sub">ORION brings AI, operations, billing, inventory and analytics into one fluid system — built for restaurants that don't settle.</p>
+    <p class="hero-sub">ORION brings AI, operations, billing, inventory and analytics into one fluid system ~ built for restaurants that don't settle.</p>
     <div class="hero-actions">
       <button class="btn-gold">
         Start Free Trial
@@ -1124,7 +1121,7 @@ footer{
   </div>
 </section>
 
-<!-- TRUST STRIP -->
+
 <div class="trust-strip">
   <div class="marquee-wrap">
     <div class="trust-track">
@@ -1150,9 +1147,6 @@ footer{
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     ABOUT
-══════════════════════════════════════════ -->
 <section id="about" style="background:var(--black);padding:7rem 0">
   <div class="container">
     <div class="about-grid">
@@ -1192,7 +1186,7 @@ footer{
   </div>
 </section>
 
-<!-- PHOTO ROWS -->
+
 <div class="photo-grid-section">
   <div class="photo-row-wrap">
     <div class="photo-row">
@@ -1213,9 +1207,6 @@ footer{
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     FEATURES
-══════════════════════════════════════════ -->
 <section id="features" class="features-section">
   <div class="container">
     <div class="tc reveal">
@@ -1227,7 +1218,7 @@ footer{
   </div>
 </section>
 
-<!-- BENTO IMAGES -->
+
 <div class="bento-section reveal">
   <div class="bento-grid">
     <div class="bento-item b1">
@@ -1257,9 +1248,7 @@ footer{
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     AI SECTION
-══════════════════════════════════════════ -->
+
 <section id="ai" class="ai-section">
   <div class="ai-bg-lines"></div>
   <div class="container">
@@ -1278,9 +1267,9 @@ footer{
           <div class="t-live"><span class="t-live-dot"></span> Analyzing live</div>
         </div>
         <div class="terminal-body">
-          <div class="msg msg-system">Good evening. I've reviewed all 3 outlets. <em>Koramangala is tracking 34% above target</em> — your new Truffle menu is outperforming. Indiranagar is 8% below — want me to run a flash promo?</div>
-          <div class="msg msg-user">Yes. Also — what should I stock for this weekend?</div>
-          <div class="msg msg-system">Launching 15% off Indiranagar now — expected to close the gap by ₹28K.<br><br>For this weekend: forecast shows a <em>cold, rainy Saturday</em>. Recommending +120 units Masala Chai, +60 Mulled Wine, +80 Hot Chocolate. Based on last 6 similar weather days.</div>
+          <div class="msg msg-system">Good evening. I've reviewed all 3 outlets. <em>Koramangala is tracking 34% above target</em> ~ your new Truffle menu is outperforming. Indiranagar is 8% below — want me to run a flash promo?</div>
+          <div class="msg msg-user">Yes. Also, what should I stock for this weekend?</div>
+          <div class="msg msg-system">Launching 15% off Indiranagar now, expected to close the gap by ₹28K.<br><br>For this weekend: forecast shows a <em>cold, rainy Saturday</em>. Recommending +120 units Masala Chai, +60 Mulled Wine, +80 Hot Chocolate. Based on last 6 similar weather days.</div>
           <div class="msg msg-user">Place the order automatically.</div>
           <div class="msg msg-system">✓ Done — vendor order placed with Fresh Farms &amp; Co. Delivery Friday 9AM.<br><span class="teal">Also: Saturday staffing gap detected. Ravi and Priya confirmed as backup. You're covered.</span></div>
         </div>
@@ -1323,9 +1312,7 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     ANALYTICS / DASHBOARD
-══════════════════════════════════════════ -->
+
 <section id="analytics" class="dash-section">
   <div class="container">
     <div class="tc reveal">
@@ -1424,9 +1411,7 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     INDUSTRIES
-══════════════════════════════════════════ -->
+
 <section id="industries" class="industries-section">
   <div class="container">
     <div class="reveal">
@@ -1439,9 +1424,7 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     TESTIMONIALS
-══════════════════════════════════════════ -->
+
 <section class="proof-section" style="padding:7rem 0">
   <div class="container">
     <div class="tc reveal">
@@ -1452,9 +1435,8 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     PRICING
-══════════════════════════════════════════ -->
+
+
 <section id="pricing" class="pricing-section">
   <div class="container">
     <div class="tc reveal">
@@ -1471,9 +1453,8 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     INTEGRATIONS
-══════════════════════════════════════════ -->
+
+
 <section class="integrations-section" style="padding:6rem 0">
   <div class="container">
     <div class="tc reveal">
@@ -1497,9 +1478,8 @@ footer{
   </div>
 </section>
 
-<!-- ══════════════════════════════════════════
-     CTA
-══════════════════════════════════════════ -->
+
+
 <section class="cta-section">
   <div class="cta-bg"></div>
   <div class="cta-overlay"></div>
@@ -1514,7 +1494,7 @@ footer{
   </div>
 </section>
 
-<!-- FOOTER -->
+
 <footer>
   <div class="footer-top">
     <div>
@@ -1571,11 +1551,11 @@ footer{
   </div>
 </footer>
 
-<!-- ══════════════════════════════════════════
-     SCRIPTS
-══════════════════════════════════════════ -->
+
+
 <script>
-/* ── CURSOR ── */
+
+
 const dot=document.getElementById('cursor-dot');
 const ring=document.getElementById('cursor-ring');
 let mx=0,my=0,rx=0,ry=0;
@@ -1586,7 +1566,8 @@ document.querySelectorAll('button,a,.feat-card,.dn-item,.int-cell,.tcard,.pc,.ph
   el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-expand'));
 });
 
-/* ── INTRO ── */
+
+
 window.addEventListener('load',()=>{
   setTimeout(()=>{
     const intro=document.getElementById('intro');
@@ -1595,7 +1576,7 @@ window.addEventListener('load',()=>{
   },2500);
 });
 
-/* ── NAV SCROLL ── */
+
 const nav=document.getElementById('mainNav');
 window.addEventListener('scroll',()=>{
   nav.classList.toggle('scrolled',window.scrollY>40);
@@ -1603,13 +1584,13 @@ window.addEventListener('scroll',()=>{
   document.getElementById('scroll-prog').style.width=pct+'%';
 });
 
-/* ── REVEAL OBSERVER ── */
+
 const obs=new IntersectionObserver(entries=>{
   entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
 },{threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
-/* ── FEATURES ── */
+
 const feats=[
   {i:'🧾',n:'Smart POS & Billing',d:'Lightning-fast billing with AI upsell prompts, split bills, multi-payment, and GST auto-calculation.',t:'₹847 billed in 3.2s'},
   {i:'🧠',n:'AI-Powered Analytics',d:'Predictive insights, revenue forecasting, and anomaly detection that finds money you didn\'t know you were losing.',t:'94.2% accuracy'},
@@ -1638,7 +1619,7 @@ feats.forEach(f=>{
   obs.observe(c);
 });
 
-/* ── DASHBOARD BARS ── */
+
 const barHeights=[18,14,12,28,42,62,78,100,88,72,55,38];
 const barColors=['rgba(200,169,110,.18)','rgba(200,169,110,.18)','rgba(200,169,110,.18)','rgba(200,169,110,.25)','rgba(200,169,110,.35)','rgba(200,169,110,.45)','rgba(200,169,110,.55)','rgba(200,169,110,.85)','rgba(200,169,110,.65)','rgba(200,169,110,.5)','rgba(200,169,110,.38)','rgba(200,169,110,.28)'];
 const bc=document.getElementById('barChart');
@@ -1647,7 +1628,7 @@ barHeights.forEach((h,i)=>{
   b.style.height=h+'%';b.style.background=barColors[i];
   bc.appendChild(b);
 });
-// Live counter flicker
+
 let oc=847;
 setInterval(()=>{
   oc+=Math.floor(Math.random()*4)-1;
@@ -1656,7 +1637,7 @@ setInterval(()=>{
   if(el)el.textContent=oc;
 },4000);
 
-/* ── INDUSTRIES ── */
+
 const inds=[
   {name:'Fine Dining',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=80',tag:'Premium · Reservation-Led',title:'Crafted for\nFine Dining.',desc:'Course-by-course pacing, sommelier notes, private dining management, and white-glove guest profiles that remember every preference.',stats:[{v:'₹3,200',l:'Avg cover value'},{v:'94%',l:'Table utilisation'}],chips:['Koramangala: 34 covers tonight','Wine pairing: Active — 4 tables','Anniversary setup: Table 8']},
   {name:'Cafés',img:'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900&q=80',tag:'Quick Service · High Volume',title:'Built for\nCafés & Bistros.',desc:'Barista-speed billing, takeaway tracking, loyalty stamp cards, and smart inventory for perishable ingredients.',stats:[{v:'2.3min',l:'Avg order time'},{v:'68%',l:'Repeat customers'}],chips:['Cold Brew trending +220%','43 loyalty redeems today','Morning rush: 148 orders 8–11AM']},
@@ -1698,7 +1679,7 @@ inds.forEach((ind,i)=>{
 });
 renderInd(0);
 
-/* ── TESTIMONIALS ── */
+
 const tests=[
   {q:'ORION didn\'t just improve operations — it <strong>transformed our entire business model</strong>. We opened 3 new outlets in 6 months because managing them feels effortless.',name:'Vikram Sethi',role:'CEO, Spice Garden — 12 outlets',av:'VS',color:'#c8a96e',metric:'₹2.3Cr',ml:'Monthly Revenue'},
   {q:'ARIA predicted a 40% weekend surge 3 days out. We were perfectly stocked. Our competitors were scrambling. <strong>We were selling out.</strong>',name:'Aishwarya Menon',role:'Co-founder, Lumina Café — 8 cities',av:'AM',color:'#2dd4c0',metric:'+38%',ml:'Revenue Growth'},
@@ -1712,7 +1693,7 @@ tests.forEach(t=>{
   obs.observe(c);
 });
 
-/* ── PRICING ── */
+
 let yearly=false;
 const plans=[
   {plan:'Starter',price:2999,desc:'Perfect for a single-outlet restaurant ready to operate smarter.',feats:['POS & Billing','Basic Analytics','Inventory Tracking','QR Ordering','Staff Attendance','Email Support'],btn:'Get Started',fill:false},

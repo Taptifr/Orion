@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ORION — Restaurant Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+ul{list-style:none}
+
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root{
+  --black:#08080a;
+  --off-black:#0f0f12;
+  --surface:#141418;
+  --surface2:#1a1a1f;
+  --surface3:#202026;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --border3:rgba(255,255,255,0.18);
+  --white:#f5f4f0;
+  --white2:rgba(245,244,240,0.7);
+  --white3:rgba(245,244,240,0.38);
+  --white4:rgba(245,244,240,0.14);
+  --gold:#c8a96e;
+  --gold2:#e8c98e;
+  --gold-dim:rgba(200,169,110,0.15);
+  --teal:#2dd4c0;
+  --green:#4ade80;
+  --red:#f87171;
+  --f-display:'Cormorant Garamond',serif;
+  --f-body:'Outfit',sans-serif;
+  --f-mono:'JetBrains Mono',monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-in-out:cubic-bezier(.76,0,.24,1);
+}
+
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--f-body);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ─── CUSTOM CURSOR ──────────────────────────────────── */
+#cursor-dot{
+  position:fixed;width:6px;height:6px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transition:transform .1s;
+  transform:translate(-50%,-50%);
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(200,169,110,0.45);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transition:transform .18s var(--ease-out),width .25s,height .25s,opacity .25s;
+  transform:translate(-50%,-50%);
+}
+body:hover #cursor-ring{opacity:1}
+.cursor-expand #cursor-ring{width:60px!important;height:60px!important;border-color:rgba(200,169,110,0.2)!important}
+
+/* ─── INTRO SCREEN ───────────────────────────────────── */
+#intro{
+  position:fixed;inset:0;background:var(--black);
+  z-index:8000;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0;
+}
+#intro.fade-out{
+  animation:introFade .9s var(--ease-in-out) forwards;
+  animation-delay:.2s;
+}
+@keyframes introFade{
+  to{opacity:0;pointer-events:none}
+}
+
+/* ORION SVG LOGO — drawn as constellation */
+.intro-logo-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:1.4rem;
+}
+.intro-logo-svg{
+  opacity:0;
+  animation:logoReveal 1.2s var(--ease-out) forwards;
+  animation-delay:.3s;
+}
+@keyframes logoReveal{
+  from{opacity:0;transform:scale(.88)}
+  to{opacity:1;transform:scale(1)}
+}
+.intro-wordmark{
+  font-family:var(--f-display);
+  font-size:3.2rem;font-weight:300;
+  letter-spacing:.55em;text-transform:uppercase;
+  color:var(--white);
+  opacity:0;
+  animation:wordmarkReveal 1s var(--ease-out) forwards;
+  animation-delay:.7s;
+}
+@keyframes wordmarkReveal{
+  from{opacity:0;letter-spacing:.8em}
+  to{opacity:1;letter-spacing:.55em}
+}
+.intro-sub{
+  font-family:var(--f-mono);font-size:.65rem;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);opacity:0;
+  animation:fadeUp .7s var(--ease-out) forwards;
+  animation-delay:1.1s;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:none}
+}
+.intro-progress{
+  position:absolute;bottom:0;left:0;height:2px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  animation:progressLoad 2.2s var(--ease-in-out) forwards;
+  animation-delay:.1s;width:0;
+}
+@keyframes progressLoad{to{width:100%}}
+
+/* ─── SCROLL PROGRESS ────────────────────────────────── */
+#scroll-prog{
+  position:fixed;top:0;left:0;height:1px;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  z-index:7000;width:0;pointer-events:none;
+}
+
+/* ─── NAV ─────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:72px;padding:0 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,border-color .4s;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{
+  background:rgba(8,8,10,0.92);
+  backdrop-filter:blur(24px);
+  border-color:var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:.9rem;
+}
+.nav-logo-svg{flex-shrink:0}
+.nav-wordmark{
+  font-family:var(--f-display);
+  font-size:1.4rem;font-weight:300;
+  letter-spacing:.35em;text-transform:uppercase;
+}
+.nav-links{
+  display:flex;gap:2.5rem;align-items:center;
+}
+.nav-links a{
+  font-size:.8rem;letter-spacing:.06em;
+  color:var(--white2);font-weight:400;
+  transition:color .2s;
+  text-transform:uppercase;
+}
+.nav-links a:hover{color:var(--white)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-btn-ghost{
+  padding:.45rem 1.2rem;border:1px solid var(--border2);
+  border-radius:3px;font-size:.78rem;letter-spacing:.06em;
+  color:var(--white2);text-transform:uppercase;
+  transition:all .25s;
+}
+.nav-btn-ghost:hover{border-color:var(--border3);color:var(--white)}
+.nav-btn-cta{
+  padding:.48rem 1.4rem;background:var(--gold);
+  border-radius:3px;font-size:.78rem;letter-spacing:.06em;
+  color:var(--black);font-weight:600;text-transform:uppercase;
+  transition:all .25s;
+}
+.nav-btn-cta:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ─── HERO ─────────────────────────────────────────────── */
+.hero{
+  position:relative;height:100vh;min-height:700px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;overflow:hidden;
+}
+.hero-bg-img{
+  position:absolute;inset:0;
+  background-image:url('https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1800&q=80');
+  background-size:cover;background-position:center;
+  transform:scale(1.05);
+  animation:heroPan 20s ease-in-out infinite alternate;
+}
+@keyframes heroPan{
+  from{transform:scale(1.05) translateX(0)}
+  to{transform:scale(1.08) translateX(-2%)}
+}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    to bottom,
+    rgba(8,8,10,.75) 0%,
+    rgba(8,8,10,.5) 40%,
+    rgba(8,8,10,.7) 70%,
+    rgba(8,8,10,1) 100%
+  );
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;max-width:900px;padding:0 2rem;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.3rem .9rem;border:1px solid rgba(200,169,110,.25);
+  border-radius:2px;
+  font-family:var(--f-mono);font-size:.62rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:2rem;
+  opacity:0;animation:fadeUp .7s var(--ease-out) .3s forwards;
+}
+.eyebrow-dot{
+  width:5px;height:5px;background:var(--gold);
+  border-radius:50%;animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{
+  font-family:var(--f-display);
+  font-size:clamp(3.4rem,8vw,7rem);
+  font-weight:300;line-height:1.0;
+  letter-spacing:-.01em;
+  opacity:0;animation:fadeUp .9s var(--ease-out) .5s forwards;
+}
+.hero-title em{
+  font-style:italic;color:var(--gold);font-weight:300;
+}
+.hero-sub{
+  font-size:1rem;font-weight:300;color:var(--white2);
+  max-width:520px;margin:1.5rem auto 0;line-height:1.75;
+  opacity:0;animation:fadeUp .7s var(--ease-out) .75s forwards;
+}
+.hero-actions{
+  display:flex;gap:1rem;margin-top:2.5rem;
+  align-items:center;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .7s var(--ease-out) .95s forwards;
+}
+.btn-gold{
+  padding:.85rem 2.2rem;background:var(--gold);
+  color:var(--black);border-radius:3px;
+  font-size:.85rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;transition:all .3s;
+  display:inline-flex;align-items:center;gap:.6rem;
+}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,169,110,.25)}
+.btn-outline{
+  padding:.85rem 2.2rem;border:1px solid var(--border2);
+  color:var(--white2);border-radius:3px;
+  font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;
+  transition:all .3s;
+}
+.btn-outline:hover{border-color:var(--border3);color:var(--white)}
+.hero-scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  opacity:0;animation:fadeUp .6s var(--ease-out) 1.4s forwards;
+}
+.scroll-line{
+  width:1px;height:48px;background:linear-gradient(var(--gold),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%{opacity:0;transform:scaleY(0);transform-origin:top}50%{opacity:1}100%{opacity:0;transform:scaleY(1);transform-origin:bottom}}
+.scroll-label{
+  font-family:var(--f-mono);font-size:.58rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--white3);
+}
+
+/* LOGOS STRIP */
+.trust-strip{
+  background:var(--surface);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:1.4rem 0;overflow:hidden;
+}
+.trust-track{
+  display:flex;gap:4rem;align-items:center;
+  animation:marquee 28s linear infinite;white-space:nowrap;
+}
+.trust-track2{
+  display:flex;gap:4rem;align-items:center;
+  animation:marquee 28s linear infinite;white-space:nowrap;
+  animation-delay:-14s;
+}
+.marquee-wrap{display:flex;overflow:hidden}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.trust-name{
+  font-family:var(--f-display);font-size:1rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--white3);
+  transition:color .2s;flex-shrink:0;
+}
+.trust-sep{width:4px;height:4px;background:var(--border2);border-radius:50%;flex-shrink:0}
+
+/* ─── SECTION BASE ───────────────────────────────────── */
+section{padding:7rem 0}
+.container{max-width:1200px;margin:0 auto;padding:0 3rem}
+.section-label{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:var(--f-mono);font-size:.62rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:1.2rem;
+}
+.label-line{width:24px;height:1px;background:var(--gold);opacity:.6}
+.section-title{
+  font-family:var(--f-display);
+  font-size:clamp(2.2rem,4.5vw,3.8rem);
+  font-weight:300;line-height:1.1;
+  letter-spacing:-.01em;
+}
+.section-title em{font-style:italic;color:var(--gold);font-weight:300}
+.section-sub{
+  font-size:.95rem;color:var(--white2);
+  max-width:520px;margin-top:1rem;
+  line-height:1.8;font-weight:300;
+}
+.tc{text-align:center}.tc .section-sub{margin:1rem auto 0}
+
+/* ─── REVEAL ─────────────────────────────────────────── */
+.reveal{
+  opacity:0;transform:translateY(28px);
+  transition:opacity .85s var(--ease-out),transform .85s var(--ease-out);
+}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}
+.reveal.d3{transition-delay:.32s}.reveal.d4{transition-delay:.44s}
+.reveal.d5{transition-delay:.56s}
+
+/* ─── ABOUT / INTRO TEXT ─────────────────────────────── */
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:5rem;
+  align-items:center;
+}
+.about-img-wrap{
+  position:relative;border-radius:4px;overflow:hidden;
+  aspect-ratio:4/5;
+}
+.about-img-wrap img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .8s var(--ease-out);
+}
+.about-img-wrap:hover img{transform:scale(1.04)}
+.about-img-accent{
+  position:absolute;bottom:-1px;left:-1px;right:-1px;
+  height:40%;
+  background:linear-gradient(transparent,var(--black));
+  pointer-events:none;
+}
+.about-badge{
+  position:absolute;bottom:1.5rem;left:1.5rem;
+  background:rgba(8,8,10,.85);backdrop-filter:blur(12px);
+  border:1px solid var(--border2);border-radius:4px;
+  padding:.9rem 1.2rem;
+}
+.badge-num{
+  font-family:var(--f-display);font-size:1.8rem;
+  font-weight:600;color:var(--gold);line-height:1;
+}
+.badge-lbl{
+  font-family:var(--f-mono);font-size:.6rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--white2);margin-top:.2rem;
+}
+.about-stat-row{
+  display:flex;gap:2rem;margin-top:2.5rem;
+  padding-top:2.5rem;
+  border-top:1px solid var(--border);
+}
+.a-stat-val{
+  font-family:var(--f-display);font-size:2rem;
+  font-weight:600;color:var(--white);line-height:1;
+}
+.a-stat-val span{color:var(--gold)}
+.a-stat-lbl{
+  font-size:.78rem;color:var(--white3);
+  margin-top:.3rem;font-weight:300;
+}
+
+/* ─── FEATURE CARDS ──────────────────────────────────── */
+.features-section{background:var(--off-black)}
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;
+  margin-top:4rem;
+}
+.feat-card{
+  background:var(--off-black);
+  padding:2.2rem 2rem;
+  transition:background .3s;
+  position:relative;overflow:hidden;
+}
+.feat-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,169,110,.04),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{background:var(--surface)}
+.feat-card:hover::after{opacity:1}
+.feat-icon{
+  font-size:1.4rem;margin-bottom:1.2rem;
+  display:block;
+}
+.feat-name{
+  font-family:var(--f-display);font-size:1.15rem;
+  font-weight:600;margin-bottom:.55rem;
+}
+.feat-desc{
+  font-size:.83rem;color:var(--white2);
+  line-height:1.7;font-weight:300;
+}
+.feat-tag{
+  display:inline-flex;align-items:center;gap:.35rem;
+  margin-top:1rem;
+  font-family:var(--f-mono);font-size:.6rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);
+}
+.feat-tag::before{
+  content:'';display:block;width:16px;height:1px;
+  background:var(--gold);opacity:.5;
+}
+
+/* ─── PHOTO GRID ─────────────────────────────────────── */
+.photo-grid-section{overflow:hidden;padding:0}
+.photo-row{
+  display:flex;gap:0;
+  animation:photoScroll 40s linear infinite;
+  width:max-content;
+}
+.photo-row.reverse{
+  animation:photoScrollR 40s linear infinite;
+}
+@keyframes photoScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes photoScrollR{from{transform:translateX(-50%)}to{transform:translateX(0%)}}
+.photo-item{
+  width:320px;height:220px;flex-shrink:0;overflow:hidden;
+  position:relative;
+}
+.photo-item img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .6s var(--ease-out);
+  filter:grayscale(30%) brightness(.85);
+}
+.photo-item:hover img{
+  transform:scale(1.06);
+  filter:grayscale(0%) brightness(.95);
+}
+.photo-item::after{
+  content:'';position:absolute;inset:0;
+  background:rgba(8,8,10,.25);pointer-events:none;
+}
+.photo-row-wrap{
+  padding:1px 0;overflow:hidden;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+/* ─── AI SECTION ─────────────────────────────────────── */
+.ai-section{
+  background:var(--black);
+  position:relative;overflow:hidden;
+}
+.ai-bg-lines{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(200,169,110,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,169,110,.025) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+.ai-layout{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:5rem;align-items:center;
+  position:relative;z-index:1;
+}
+.ai-terminal{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:8px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.5);
+}
+.terminal-bar{
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  padding:.75rem 1.2rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.t-dot{width:10px;height:10px;border-radius:50%}
+.td1{background:#ff5f57}.td2{background:#febc2e}.td3{background:#28c840}
+.t-title{
+  font-family:var(--f-mono);font-size:.65rem;
+  color:var(--white3);letter-spacing:.08em;margin-left:.4rem;
+}
+.t-live{
+  margin-left:auto;display:flex;align-items:center;gap:.35rem;
+  font-family:var(--f-mono);font-size:.6rem;color:var(--teal);
+}
+.t-live-dot{
+  width:5px;height:5px;background:var(--teal);
+  border-radius:50%;animation:pulse 1.5s infinite;
+}
+.terminal-body{padding:1.4rem;min-height:340px;display:flex;flex-direction:column;gap:.9rem}
+.msg{max-width:88%;font-size:.82rem;line-height:1.55;font-weight:300}
+.msg-system{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:2px 10px 10px 10px;
+  padding:.8rem 1rem;color:var(--white2);
+}
+.msg-user{
+  align-self:flex-end;
+  background:var(--gold-dim);
+  border:1px solid rgba(200,169,110,.2);
+  border-radius:10px 2px 10px 10px;
+  padding:.8rem 1rem;color:var(--white);
+}
+.msg em{color:var(--gold);font-style:normal;font-weight:500}
+.msg .teal{color:var(--teal);font-weight:500}
+.terminal-input{
+  padding:.9rem 1.2rem;border-top:1px solid var(--border);
+  display:flex;gap:.75rem;background:var(--surface2);
+}
+.t-input{
+  flex:1;background:var(--surface);border:1px solid var(--border);
+  border-radius:4px;padding:.55rem .9rem;
+  color:var(--white);font-family:var(--f-mono);font-size:.75rem;outline:none;
+}
+.t-input::placeholder{color:var(--white4)}
+.t-send{
+  padding:.5rem 1rem;background:var(--gold);
+  color:var(--black);border-radius:4px;
+  font-family:var(--f-mono);font-size:.72rem;font-weight:500;
+  transition:background .2s;
+}
+.t-send:hover{background:var(--gold2)}
+.ai-features{display:flex;flex-direction:column;gap:2rem}
+.ai-feat{
+  display:flex;gap:1.2rem;align-items:flex-start;
+  padding-bottom:2rem;border-bottom:1px solid var(--border);
+}
+.ai-feat:last-child{border-bottom:none;padding-bottom:0}
+.ai-feat-num{
+  font-family:var(--f-display);font-size:1.4rem;
+  font-weight:600;color:var(--gold);opacity:.5;
+  flex-shrink:0;line-height:1;width:28px;
+}
+.ai-feat-title{
+  font-family:var(--f-display);font-size:1.1rem;
+  font-weight:600;margin-bottom:.35rem;
+}
+.ai-feat-desc{font-size:.84rem;color:var(--white2);line-height:1.7;font-weight:300}
+
+/* ─── DASHBOARD SHOWCASE ─────────────────────────────── */
+.dash-section{background:var(--off-black)}
+.dash-showcase{
+  margin-top:4rem;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:10px;overflow:hidden;
+  box-shadow:0 40px 100px rgba(0,0,0,.6);
+}
+.dash-topbar{
+  background:var(--surface2);border-bottom:1px solid var(--border);
+  padding:.8rem 1.4rem;display:flex;align-items:center;gap:1rem;
+}
+.dash-dots{display:flex;gap:.45rem}
+.dd{width:10px;height:10px;border-radius:50%}
+.ddr{background:#ff5f57}.ddy{background:#febc2e}.ddg{background:#28c840}
+.dash-path{
+  font-family:var(--f-mono);font-size:.65rem;color:var(--white3);margin-left:.5rem;
+}
+.dash-live{
+  margin-left:auto;display:flex;align-items:center;gap:.4rem;
+  font-family:var(--f-mono);font-size:.6rem;
+  padding:.25rem .7rem;background:rgba(74,222,128,.07);
+  border:1px solid rgba(74,222,128,.2);border-radius:2px;
+  color:var(--green);
+}
+.dash-live-dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite}
+.dash-layout{display:grid;grid-template-columns:200px 1fr;min-height:500px}
+.dash-sidebar{
+  background:var(--surface2);border-right:1px solid var(--border);
+  padding:1.4rem 1rem;
+}
+.dash-logo{
+  font-family:var(--f-display);font-size:1rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:1.8rem;color:var(--white);
+}
+.dash-logo span{color:var(--gold)}
+.dash-nav{display:flex;flex-direction:column;gap:2px}
+.dn-item{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.55rem .75rem;border-radius:4px;
+  font-size:.78rem;color:var(--white2);
+  transition:all .2s;cursor:pointer;
+}
+.dn-item:hover,.dn-item.active{
+  background:var(--gold-dim);color:var(--gold);
+}
+.dn-item svg{width:15px;height:15px;flex-shrink:0}
+.dash-main{padding:1.6rem;background:var(--black)}
+.dash-greeting{
+  font-family:var(--f-display);font-size:1.1rem;
+  font-weight:300;margin-bottom:1.4rem;
+}
+.dash-greeting span{color:var(--gold)}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1.25rem}
+.m-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:1rem 1.1rem;
+}
+.m-lbl{
+  font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--white3);margin-bottom:.4rem;
+}
+.m-val{
+  font-family:var(--f-display);font-size:1.5rem;
+  font-weight:600;color:var(--white);line-height:1;
+}
+.m-delta{
+  font-size:.65rem;margin-top:.3rem;
+  display:flex;align-items:center;gap:.25rem;
+}
+.up{color:var(--green)}.dn{color:var(--red)}
+.charts-row{display:grid;grid-template-columns:1.7fr 1fr;gap:.75rem}
+.chart-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:1.1rem;
+}
+.chart-box-title{
+  font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--white3);margin-bottom:.9rem;
+}
+.bar-chart{display:flex;align-items:flex-end;gap:.3rem;height:90px}
+.b{border-radius:2px 2px 0 0;flex:1;min-height:4px;cursor:pointer;transition:opacity .2s}
+.b:hover{opacity:.75}
+.orders-feed{display:flex;flex-direction:column;gap:.5rem;max-height:140px;overflow:hidden}
+.of-item{
+  display:flex;align-items:center;gap:.6rem;
+  font-size:.75rem;padding:.35rem 0;
+  border-bottom:1px solid var(--border);
+}
+.of-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.of-name{flex:1;color:var(--white2)}
+.of-badge{
+  padding:.15rem .5rem;border-radius:2px;
+  font-family:var(--f-mono);font-size:.6rem;
+}
+
+/* ─── IMAGE BENTO ────────────────────────────────────── */
+.bento-section{background:var(--black);padding:6rem 0}
+.bento-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-template-rows:260px 260px;
+  gap:10px;
+  max-width:1200px;margin:3rem auto 0;padding:0 3rem;
+}
+.bento-item{border-radius:6px;overflow:hidden;position:relative}
+.bento-item img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .7s var(--ease-out);
+  filter:brightness(.8);
+}
+.bento-item:hover img{transform:scale(1.05);filter:brightness(.9)}
+.bento-item::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,10,.6),transparent 50%);
+  pointer-events:none;
+}
+.b1{grid-column:1/5;grid-row:1/2}
+.b2{grid-column:5/9;grid-row:1/2}
+.b3{grid-column:9/13;grid-row:1/3}
+.b4{grid-column:1/4;grid-row:2/3}
+.b5{grid-column:4/7;grid-row:2/3}
+.b6{grid-column:7/9;grid-row:2/3}
+.bento-label{
+  position:absolute;bottom:1rem;left:1.1rem;z-index:1;
+  font-family:var(--f-display);font-size:.85rem;font-weight:300;
+  color:var(--white);letter-spacing:.06em;
+}
+
+/* ─── INDUSTRIES ─────────────────────────────────────── */
+.industries-section{background:var(--off-black)}
+.ind-pills{
+  display:flex;gap:.5rem;flex-wrap:wrap;margin:2.5rem 0;
+}
+.ind-pill{
+  padding:.5rem 1.2rem;border:1px solid var(--border2);
+  border-radius:2px;font-size:.8rem;color:var(--white2);
+  text-transform:uppercase;letter-spacing:.06em;
+  transition:all .25s;
+}
+.ind-pill.active,.ind-pill:hover{
+  background:var(--gold-dim);border-color:rgba(200,169,110,.3);
+  color:var(--gold);
+}
+.ind-body{
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;
+  align-items:center;min-height:460px;
+}
+.ind-img{
+  position:relative;border-radius:6px;overflow:hidden;
+  aspect-ratio:4/3;
+}
+.ind-img img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .7s var(--ease-out);
+}
+.ind-img:hover img{transform:scale(1.03)}
+.ind-img-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(8,8,10,.3),transparent);
+  pointer-events:none;
+}
+.ind-metrics-float{
+  position:absolute;top:1.2rem;right:1.2rem;
+  display:flex;flex-direction:column;gap:.5rem;
+}
+.imf-chip{
+  background:rgba(8,8,10,.85);backdrop-filter:blur(12px);
+  border:1px solid var(--border2);border-radius:4px;
+  padding:.55rem .8rem;
+  font-family:var(--f-mono);font-size:.65rem;
+  white-space:nowrap;
+}
+.imf-val{color:var(--gold);font-weight:500}
+.ind-content{display:flex;flex-direction:column;gap:1.5rem}
+.ind-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.3rem .8rem;border:1px solid rgba(200,169,110,.2);
+  border-radius:2px;
+  font-family:var(--f-mono);font-size:.6rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold);width:fit-content;
+}
+.ind-title{
+  font-family:var(--f-display);font-size:2.4rem;
+  font-weight:300;line-height:1.15;
+}
+.ind-desc{font-size:.9rem;color:var(--white2);line-height:1.8;font-weight:300}
+.ind-stats{display:flex;gap:2rem;margin-top:.5rem}
+.is-val{
+  font-family:var(--f-display);font-size:1.6rem;
+  font-weight:600;color:var(--gold);
+}
+.is-lbl{font-size:.72rem;color:var(--white3);margin-top:.2rem}
+
+/* ─── TESTIMONIALS ────────────────────────────────────── */
+.proof-section{
+  background:var(--black);
+  position:relative;
+}
+.proof-section::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),transparent);
+}
+.testimonials-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem;
+}
+.tcard{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:2rem;
+  transition:border-color .3s,transform .3s;
+}
+.tcard:hover{border-color:var(--border2);transform:translateY(-4px)}
+.tcard-quote{
+  font-family:var(--f-display);font-size:2.5rem;
+  color:var(--gold);opacity:.3;line-height:1;
+  margin-bottom:.75rem;
+}
+.tcard-text{
+  font-size:.88rem;color:var(--white2);line-height:1.75;
+  font-weight:300;margin-bottom:1.5rem;
+  font-style:italic;
+}
+.tcard-text strong{color:var(--gold);font-style:normal;font-weight:500}
+.tcard-person{display:flex;align-items:center;gap:.9rem}
+.tcard-avatar{
+  width:44px;height:44px;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-weight:600;font-size:.9rem;
+  color:var(--black);flex-shrink:0;
+}
+.tcard-name{font-family:var(--f-display);font-size:.95rem;font-weight:600}
+.tcard-role{font-size:.72rem;color:var(--white3);margin-top:.15rem}
+.tcard-metric{
+  margin-top:1.4rem;padding:.8rem 1rem;
+  background:var(--surface2);border-radius:4px;
+  border-left:2px solid var(--gold);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tm-val{
+  font-family:var(--f-display);font-size:1.3rem;
+  font-weight:600;color:var(--green);
+}
+.tm-lbl{font-size:.68rem;color:var(--white3);font-family:var(--f-mono);letter-spacing:.06em}
+
+/* ─── PRICING ─────────────────────────────────────────── */
+.pricing-section{background:var(--off-black)}
+.price-toggle{
+  display:flex;align-items:center;gap:1rem;
+  justify-content:center;margin:2.5rem 0;
+}
+.pt-opt{
+  font-size:.82rem;color:var(--white2);cursor:pointer;
+  text-transform:uppercase;letter-spacing:.06em;transition:color .2s;
+}
+.pt-opt.active{color:var(--white)}
+.pt-switch{
+  width:44px;height:24px;background:var(--surface2);
+  border:1px solid var(--border2);border-radius:100px;
+  position:relative;cursor:pointer;transition:background .2s;
+}
+.pt-knob{
+  width:16px;height:16px;background:var(--gold);
+  border-radius:50%;position:absolute;top:3px;left:3px;
+  transition:transform .25s var(--ease-out);
+}
+.pt-switch.on .pt-knob{transform:translateX(20px)}
+.price-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;max-width:980px;margin:0 auto;
+}
+.pc{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:2.2rem;
+  transition:transform .3s,border-color .3s;
+  position:relative;
+}
+.pc:hover{transform:translateY(-5px)}
+.pc.featured{
+  border-color:rgba(200,169,110,.35);
+  background:linear-gradient(160deg,rgba(200,169,110,.05),var(--surface));
+}
+.pc-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--black);
+  font-family:var(--f-mono);font-size:.6rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.3rem .9rem;border-radius:2px;white-space:nowrap;
+}
+.pc-plan{
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--white2);margin-bottom:1.2rem;
+}
+.pc-price{
+  font-family:var(--f-display);font-size:2.8rem;
+  font-weight:300;line-height:1;color:var(--white);
+}
+.pc-price sup{font-size:1.1rem;vertical-align:.4em}
+.pc-price sub{font-size:.85rem;font-weight:300;color:var(--white3)}
+.pc-desc{
+  font-size:.8rem;color:var(--white2);margin:1rem 0 1.6rem;
+  line-height:1.65;font-weight:300;
+}
+.pc-feats{display:flex;flex-direction:column;gap:.7rem;margin-bottom:2rem}
+.pc-feat{
+  display:flex;align-items:center;gap:.7rem;
+  font-size:.82rem;color:var(--white2);font-weight:300;
+}
+.pf-icon{
+  width:17px;height:17px;border-radius:50%;
+  background:rgba(74,222,128,.1);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.pf-icon svg{width:9px;height:9px;stroke:var(--green)}
+.pc-btn{
+  width:100%;padding:.85rem;border-radius:3px;
+  font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;
+  font-weight:500;transition:all .25s;
+}
+.pc-btn-outline{
+  border:1px solid var(--border2);color:var(--white2);
+}
+.pc-btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.pc-btn-fill{
+  background:var(--gold);color:var(--black);border:none;font-weight:600;
+}
+.pc-btn-fill:hover{background:var(--gold2);box-shadow:0 8px 24px rgba(200,169,110,.25)}
+
+/* ─── INTEGRATIONS ────────────────────────────────────── */
+.integrations-section{background:var(--black);overflow:hidden}
+.int-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:6px;
+  margin-top:3.5rem;overflow:hidden;
+}
+.int-cell{
+  background:var(--off-black);padding:1.6rem 1.2rem;
+  display:flex;flex-direction:column;align-items:center;gap:.55rem;
+  transition:background .3s;cursor:pointer;
+}
+.int-cell:hover{background:var(--surface)}
+.int-icon{font-size:1.5rem}
+.int-name{
+  font-size:.72rem;color:var(--white3);text-align:center;
+  font-family:var(--f-mono);letter-spacing:.04em;
+}
+
+/* ─── CTA ─────────────────────────────────────────────── */
+.cta-section{
+  position:relative;overflow:hidden;padding:8rem 0;
+  text-align:center;
+}
+.cta-bg{
+  position:absolute;inset:0;
+  background-image:url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=80');
+  background-size:cover;background-position:center 30%;
+  filter:brightness(.18) saturate(.8);
+}
+.cta-overlay{position:absolute;inset:0;background:rgba(8,8,10,.6)}
+.cta-content{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:0 2rem}
+.cta-title{
+  font-family:var(--f-display);
+  font-size:clamp(2.5rem,6vw,5rem);
+  font-weight:300;line-height:1.1;margin-bottom:1.5rem;
+}
+.cta-title em{font-style:italic;color:var(--gold)}
+.cta-sub{
+  font-size:1rem;color:var(--white2);margin-bottom:2.5rem;
+  line-height:1.75;font-weight:300;
+}
+.cta-meta{
+  margin-top:1.5rem;font-family:var(--f-mono);
+  font-size:.62rem;letter-spacing:.12em;color:var(--white3);
+  text-transform:uppercase;
+}
+
+/* ─── FOOTER ──────────────────────────────────────────── */
+footer{
+  background:var(--off-black);border-top:1px solid var(--border);
+  padding:4rem 0 2.5rem;
+}
+.footer-top{
+  display:grid;grid-template-columns:2.5fr repeat(4,1fr);
+  gap:2.5rem;max-width:1200px;margin:0 auto;padding:0 3rem;
+  border-bottom:1px solid var(--border);padding-bottom:3rem;
+}
+.footer-brand{
+  font-family:var(--f-display);font-size:1.2rem;
+  font-weight:300;letter-spacing:.3em;text-transform:uppercase;
+  margin-bottom:.8rem;
+}
+.footer-brand span{color:var(--gold)}
+.footer-tagline{
+  font-size:.82rem;color:var(--white3);line-height:1.65;
+  max-width:220px;font-weight:300;margin-bottom:1.5rem;
+}
+.footer-social{display:flex;gap:.75rem}
+.fsoc{
+  width:34px;height:34px;border:1px solid var(--border2);
+  border-radius:3px;display:flex;align-items:center;
+  justify-content:center;font-size:.85rem;transition:all .2s;
+}
+.fsoc:hover{border-color:var(--border3);background:var(--surface)}
+.footer-col-title{
+  font-family:var(--f-mono);font-size:.62rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--white2);margin-bottom:1rem;
+}
+.footer-col a{
+  display:block;font-size:.82rem;color:var(--white3);
+  margin-bottom:.55rem;transition:color .2s;font-weight:300;
+}
+.footer-col a:hover{color:var(--white2)}
+.footer-bottom{
+  max-width:1200px;margin:2rem auto 0;padding:0 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.footer-copy{
+  font-size:.72rem;color:var(--white3);
+  font-family:var(--f-mono);letter-spacing:.06em;
+}
+.footer-legal{display:flex;gap:1.5rem}
+.footer-legal a{font-size:.72rem;color:var(--white3);font-family:var(--f-mono)}
+.footer-legal a:hover{color:var(--white2)}
+
+/* ─── MISC ────────────────────────────────────────────── */
+.gold{color:var(--gold)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+
+@media(max-width:1024px){
+  .about-grid,.ai-layout,.ind-body,.footer-top{grid-template-columns:1fr}
+  .bento-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .b1,.b2,.b3,.b4,.b5,.b6{grid-column:auto;grid-row:auto}
+  nav{padding:0 1.5rem}
+  .container{padding:0 1.5rem}
+}
+@media(max-width:768px){
+  .features-grid{grid-template-columns:1fr}
+  .testimonials-grid,.price-grid{grid-template-columns:1fr}
+  .int-grid{grid-template-columns:repeat(3,1fr)}
+  .dash-layout{grid-template-columns:1fr}
+  .dash-sidebar{display:none}
+  .metrics-row{grid-template-columns:repeat(2,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .hero-title{font-size:2.8rem}
+  .about-stat-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSORS -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- INTRO SCREEN -->
+<div id="intro">
+  <div class="intro-logo-wrap">
+    <!-- ORION Constellation Logo -->
+    <svg class="intro-logo-svg" width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Belt stars (three in a row — Alnitak, Alnilam, Mintaka) -->
+      <circle cx="40" cy="60" r="3.5" fill="#c8a96e"/>
+      <circle cx="60" cy="60" r="3" fill="#c8a96e"/>
+      <circle cx="80" cy="60" r="3.5" fill="#c8a96e"/>
+      <!-- Belt lines -->
+      <line x1="43.5" y1="60" x2="57" y2="60" stroke="#c8a96e" stroke-width=".7" stroke-opacity=".4"/>
+      <line x1="63" y1="60" x2="76.5" y2="60" stroke="#c8a96e" stroke-width=".7" stroke-opacity=".4"/>
+      <!-- Betelgeuse (top left) -->
+      <circle cx="26" cy="32" r="5" fill="#c8a96e" fill-opacity=".9"/>
+      <!-- Bellatrix (top right) -->
+      <circle cx="90" cy="36" r="3.5" fill="#c8a96e" fill-opacity=".75"/>
+      <!-- Rigel (bottom right) -->
+      <circle cx="88" cy="88" r="4.5" fill="#c8a96e" fill-opacity=".85"/>
+      <!-- Saiph (bottom left) -->
+      <circle cx="30" cy="88" r="3.5" fill="#c8a96e" fill-opacity=".7"/>
+      <!-- Connecting lines (constellation) -->
+      <line x1="26" y1="35" x2="40" y2="57.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
+      <line x1="90" y1="38.5" x2="80" y2="57.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
+      <line x1="40" y1="62.5" x2="30" y2="85.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
+      <line x1="80" y1="62.5" x2="88" y2="84.5" stroke="#c8a96e" stroke-width=".6" stroke-opacity=".25"/>
+      <line x1="26" y1="32" x2="90" y2="36" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".15"/>
+      <!-- Tiny sparkle stars in bg -->
+      <circle cx="10" cy="15" r="1" fill="#c8a96e" fill-opacity=".3"/>
+      <circle cx="105" cy="20" r=".8" fill="#c8a96e" fill-opacity=".25"/>
+      <circle cx="15" cy="75" r="1" fill="#c8a96e" fill-opacity=".2"/>
+      <circle cx="108" cy="72" r=".8" fill="#c8a96e" fill-opacity=".2"/>
+      <circle cx="52" cy="14" r=".8" fill="#c8a96e" fill-opacity=".3"/>
+    </svg>
+    <div class="intro-wordmark">ORION</div>
+    <div class="intro-sub">Restaurant Operating System</div>
+  </div>
+  <div class="intro-progress"></div>
+</div>
+
+<!-- SCROLL PROGRESS -->
+<div id="scroll-prog"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo">
+    <svg class="nav-logo-svg" width="28" height="28" viewBox="0 0 120 120" fill="none">
+      <circle cx="40" cy="60" r="3" fill="#c8a96e"/>
+      <circle cx="60" cy="60" r="2.5" fill="#c8a96e"/>
+      <circle cx="80" cy="60" r="3" fill="#c8a96e"/>
+      <line x1="43" y1="60" x2="57.5" y2="60" stroke="#c8a96e" stroke-width=".8" stroke-opacity=".35"/>
+      <line x1="62.5" y1="60" x2="77" y2="60" stroke="#c8a96e" stroke-width=".8" stroke-opacity=".35"/>
+      <circle cx="26" cy="32" r="4" fill="#c8a96e" fill-opacity=".85"/>
+      <circle cx="90" cy="36" r="3" fill="#c8a96e" fill-opacity=".7"/>
+      <circle cx="88" cy="88" r="3.5" fill="#c8a96e" fill-opacity=".8"/>
+      <circle cx="30" cy="88" r="3" fill="#c8a96e" fill-opacity=".65"/>
+      <line x1="26" y1="35" x2="40" y2="57.5" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".2"/>
+      <line x1="90" y1="38.5" x2="80" y2="57.5" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".2"/>
+      <line x1="40" y1="62.5" x2="30" y2="85.5" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".2"/>
+      <line x1="80" y1="62.5" x2="88" y2="84.5" stroke="#c8a96e" stroke-width=".5" stroke-opacity=".2"/>
+    </svg>
+    <div class="nav-wordmark">ORION</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#ai">AI Copilot</a></li>
+    <li><a href="#analytics">Analytics</a></li>
+    <li><a href="#industries">Industries</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-btn-ghost">Log in</button>
+    <button class="nav-btn-cta">Start Free Trial</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg-img"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      The intelligent restaurant OS — now live
+    </div>
+    <h1 class="hero-title">
+      Run your restaurant<br>
+      like it's <em>alive.</em>
+    </h1>
+    <p class="hero-sub">ORION brings AI, operations, billing, inventory and analytics into one fluid system — built for restaurants that don't settle.</p>
+    <div class="hero-actions">
+      <button class="btn-gold">
+        Start Free Trial
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-outline">Watch Demo</button>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-label">Scroll</span>
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+  <div class="marquee-wrap">
+    <div class="trust-track">
+      <span class="trust-name">Spice Garden</span><span class="trust-sep"></span>
+      <span class="trust-name">Lumina Café</span><span class="trust-sep"></span>
+      <span class="trust-name">Grillhaus QSR</span><span class="trust-sep"></span>
+      <span class="trust-name">Nomad Kitchen</span><span class="trust-sep"></span>
+      <span class="trust-name">Kokoro</span><span class="trust-sep"></span>
+      <span class="trust-name">The Oak Room</span><span class="trust-sep"></span>
+      <span class="trust-name">Vapiano India</span><span class="trust-sep"></span>
+      <span class="trust-name">Fire & Ice</span><span class="trust-sep"></span>
+      <span class="trust-name">Tabla Fine Dining</span><span class="trust-sep"></span>
+      <span class="trust-name">Spice Garden</span><span class="trust-sep"></span>
+      <span class="trust-name">Lumina Café</span><span class="trust-sep"></span>
+      <span class="trust-name">Grillhaus QSR</span><span class="trust-sep"></span>
+      <span class="trust-name">Nomad Kitchen</span><span class="trust-sep"></span>
+      <span class="trust-name">Kokoro</span><span class="trust-sep"></span>
+      <span class="trust-name">The Oak Room</span><span class="trust-sep"></span>
+      <span class="trust-name">Vapiano India</span><span class="trust-sep"></span>
+      <span class="trust-name">Fire & Ice</span><span class="trust-sep"></span>
+      <span class="trust-name">Tabla Fine Dining</span><span class="trust-sep"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABOUT
+══════════════════════════════════════════ -->
+<section id="about" style="background:var(--black);padding:7rem 0">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-img-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=900&q=80" alt="Restaurant kitchen"/>
+        <div class="about-img-accent"></div>
+        <div class="about-badge">
+          <div class="badge-num">12K+</div>
+          <div class="badge-lbl">Restaurants running ORION</div>
+        </div>
+      </div>
+      <div class="reveal d2">
+        <div class="section-label"><span class="label-line"></span>What is ORION</div>
+        <h2 class="section-title">
+          Not just software.<br>
+          A <em>nervous system</em><br>
+          for your restaurant.
+        </h2>
+        <p class="section-sub">Every order, every bill, every inventory movement, every customer interaction — ORION captures it, understands it, and uses it to make your next decision smarter than the last.</p>
+        <p class="section-sub" style="margin-top:.8rem">Built by people who worked in restaurants. Designed to feel like it was made for you.</p>
+        <div class="about-stat-row">
+          <div>
+            <div class="a-stat-val">₹12B<span>+</span></div>
+            <div class="a-stat-lbl">Processed annually</div>
+          </div>
+          <div>
+            <div class="a-stat-val">99.9<span>%</span></div>
+            <div class="a-stat-lbl">Uptime guarantee</div>
+          </div>
+          <div>
+            <div class="a-stat-val">38<span>%</span></div>
+            <div class="a-stat-lbl">Avg revenue uplift</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO ROWS -->
+<div class="photo-grid-section">
+  <div class="photo-row-wrap">
+    <div class="photo-row">
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=640&q=75" alt="restaurant"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&q=75" alt="food"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=640&q=75" alt="kitchen"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=640&q=75" alt="bar"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=640&q=75" alt="food2"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=640&q=75" alt="dining"/></div>
+      <!-- duplicate for loop -->
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=640&q=75" alt="restaurant"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=640&q=75" alt="food"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=640&q=75" alt="kitchen"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=640&q=75" alt="bar"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=640&q=75" alt="food2"/></div>
+      <div class="photo-item"><img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=640&q=75" alt="dining"/></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FEATURES
+══════════════════════════════════════════ -->
+<section id="features" class="features-section">
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>Platform<span class="label-line"></span></div>
+      <h2 class="section-title">18 modules. One <em>brain.</em></h2>
+      <p class="section-sub">Every tool a modern restaurant needs — deeply connected, always in sync.</p>
+    </div>
+    <div class="features-grid" id="featuresGrid"></div>
+  </div>
+</section>
+
+<!-- BENTO IMAGES -->
+<div class="bento-section reveal">
+  <div class="bento-grid">
+    <div class="bento-item b1">
+      <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" alt="restaurant interior"/>
+      <div class="bento-label">Fine Dining</div>
+    </div>
+    <div class="bento-item b2">
+      <img src="https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=800&q=80" alt="food plating"/>
+      <div class="bento-label">Culinary Craft</div>
+    </div>
+    <div class="bento-item b3">
+      <img src="https://images.unsplash.com/photo-1572715376701-98568319fd0b?w=800&q=80" alt="kitchen team"/>
+      <div class="bento-label">Kitchen Ops</div>
+    </div>
+    <div class="bento-item b4">
+      <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800&q=80" alt="cafe"/>
+      <div class="bento-label">Cafés</div>
+    </div>
+    <div class="bento-item b5">
+      <img src="https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=800&q=80" alt="bar interior"/>
+      <div class="bento-label">Bars &amp; Pubs</div>
+    </div>
+    <div class="bento-item b6">
+      <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&q=80" alt="food prep"/>
+      <div class="bento-label">Cloud Kitchens</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     AI SECTION
+══════════════════════════════════════════ -->
+<section id="ai" class="ai-section">
+  <div class="ai-bg-lines"></div>
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>AI Copilot<span class="label-line"></span></div>
+      <h2 class="section-title">Meet <em>ARIA</em> — your restaurant's<br>intelligence engine.</h2>
+      <p class="section-sub">ARIA doesn't wait for you to ask. It watches, learns, and acts — before problems become losses.</p>
+    </div>
+    <div class="ai-layout" style="margin-top:4rem">
+      <div class="ai-terminal reveal">
+        <div class="terminal-bar">
+          <div class="t-dot td1"></div>
+          <div class="t-dot td2"></div>
+          <div class="t-dot td3"></div>
+          <span class="t-title">ARIA · Intelligent Assistant</span>
+          <div class="t-live"><span class="t-live-dot"></span> Analyzing live</div>
+        </div>
+        <div class="terminal-body">
+          <div class="msg msg-system">Good evening. I've reviewed all 3 outlets. <em>Koramangala is tracking 34% above target</em> — your new Truffle menu is outperforming. Indiranagar is 8% below — want me to run a flash promo?</div>
+          <div class="msg msg-user">Yes. Also — what should I stock for this weekend?</div>
+          <div class="msg msg-system">Launching 15% off Indiranagar now — expected to close the gap by ₹28K.<br><br>For this weekend: forecast shows a <em>cold, rainy Saturday</em>. Recommending +120 units Masala Chai, +60 Mulled Wine, +80 Hot Chocolate. Based on last 6 similar weather days.</div>
+          <div class="msg msg-user">Place the order automatically.</div>
+          <div class="msg msg-system">✓ Done — vendor order placed with Fresh Farms &amp; Co. Delivery Friday 9AM.<br><span class="teal">Also: Saturday staffing gap detected. Ravi and Priya confirmed as backup. You're covered.</span></div>
+        </div>
+        <div class="terminal-input">
+          <input class="t-input" placeholder="Ask ARIA anything…"/>
+          <button class="t-send">Send</button>
+        </div>
+      </div>
+      <div class="ai-features reveal d2">
+        <div class="ai-feat">
+          <div class="ai-feat-num">01</div>
+          <div>
+            <div class="ai-feat-title">Predictive Sales Forecasting</div>
+            <div class="ai-feat-desc">Analyzes 90+ variables — weather, events, historical patterns, social signals — to forecast revenue with 94% accuracy, up to 14 days out.</div>
+          </div>
+        </div>
+        <div class="ai-feat">
+          <div class="ai-feat-num">02</div>
+          <div>
+            <div class="ai-feat-title">Auto Inventory Intelligence</div>
+            <div class="ai-feat-desc">Zero stockouts. Zero excess. ARIA auto-calculates reorder quantities and places vendor orders before you even think of it.</div>
+          </div>
+        </div>
+        <div class="ai-feat">
+          <div class="ai-feat-num">03</div>
+          <div>
+            <div class="ai-feat-title">Anomaly Detection</div>
+            <div class="ai-feat-desc">Spots unusual patterns — billing discrepancies, unusual voids, supply cost spikes — and surfaces them before they become serious problems.</div>
+          </div>
+        </div>
+        <div class="ai-feat">
+          <div class="ai-feat-num">04</div>
+          <div>
+            <div class="ai-feat-title">Customer Retention Engine</div>
+            <div class="ai-feat-desc">Identifies at-risk customers before they leave. Auto-triggers personalized messages, discounts, and loyalty nudges — without you lifting a finger.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ANALYTICS / DASHBOARD
+══════════════════════════════════════════ -->
+<section id="analytics" class="dash-section">
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>Real-Time Analytics<span class="label-line"></span></div>
+      <h2 class="section-title">Data that moves as<br><em>fast</em> as you do.</h2>
+      <p class="section-sub">A command center for your entire business. Live, interactive, and genuinely useful.</p>
+    </div>
+    <div class="dash-showcase reveal d1">
+      <div class="dash-topbar">
+        <div class="dash-dots"><div class="dd ddr"></div><div class="dd ddy"></div><div class="dd ddg"></div></div>
+        <span class="dash-path">orion.app / overview</span>
+        <div class="dash-live"><span class="dash-live-dot"></span> Live Data</div>
+      </div>
+      <div class="dash-layout">
+        <div class="dash-sidebar">
+          <div class="dash-logo">ORION<span>.</span></div>
+          <div class="dash-nav">
+            <div class="dn-item active">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview
+            </div>
+            <div class="dn-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>Orders
+            </div>
+            <div class="dn-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/></svg>Analytics
+            </div>
+            <div class="dn-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Inventory
+            </div>
+            <div class="dn-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>Staff
+            </div>
+            <div class="dn-item">
+              <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1"/></svg>Billing
+            </div>
+          </div>
+        </div>
+        <div class="dash-main">
+          <div class="dash-greeting">Good evening, <span>Arjun</span> — here's your day.</div>
+          <div class="metrics-row">
+            <div class="m-card">
+              <div class="m-lbl">Revenue Today</div>
+              <div class="m-val">₹2.84L</div>
+              <div class="m-delta up">↑ 23% vs yesterday</div>
+            </div>
+            <div class="m-card">
+              <div class="m-lbl">Orders</div>
+              <div class="m-val" id="liveOrderCount">847</div>
+              <div class="m-delta up">↑ 12% vs avg</div>
+            </div>
+            <div class="m-card">
+              <div class="m-lbl">Wastage</div>
+              <div class="m-val">2.1%</div>
+              <div class="m-delta up">↓ 0.8% this week</div>
+            </div>
+            <div class="m-card">
+              <div class="m-lbl">Avg Ticket</div>
+              <div class="m-val">₹485</div>
+              <div class="m-delta up">↑ ₹32 vs last wk</div>
+            </div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-box">
+              <div class="chart-box-title">Hourly Sales — Today</div>
+              <div class="bar-chart" id="barChart"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-box-title">Live Orders</div>
+              <div class="orders-feed">
+                <div class="of-item">
+                  <div class="of-dot" style="background:var(--teal)"></div>
+                  <span class="of-name">Butter Chicken</span>
+                  <span class="of-badge" style="background:rgba(45,212,192,.1);color:var(--teal)">New</span>
+                </div>
+                <div class="of-item">
+                  <div class="of-dot" style="background:var(--gold)"></div>
+                  <span class="of-name">Truffle Pasta</span>
+                  <span class="of-badge" style="background:rgba(200,169,110,.1);color:var(--gold)">Prep</span>
+                </div>
+                <div class="of-item">
+                  <div class="of-dot" style="background:var(--green)"></div>
+                  <span class="of-name">Wagyu Burger</span>
+                  <span class="of-badge" style="background:rgba(74,222,128,.1);color:var(--green)">Ready</span>
+                </div>
+                <div class="of-item">
+                  <div class="of-dot" style="background:var(--teal)"></div>
+                  <span class="of-name">Mango Lassi ×3</span>
+                  <span class="of-badge" style="background:rgba(45,212,192,.1);color:var(--teal)">New</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     INDUSTRIES
+══════════════════════════════════════════ -->
+<section id="industries" class="industries-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label"><span class="label-line"></span>Industry Solutions</div>
+      <h2 class="section-title">Built for <em>your</em><br>kind of restaurant.</h2>
+      <p class="section-sub">ORION adapts to how you operate — not the other way around.</p>
+    </div>
+    <div class="ind-pills reveal d1" id="indPills"></div>
+    <div class="ind-body" id="indBody"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════════ -->
+<section class="proof-section" style="padding:7rem 0">
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>Success Stories<span class="label-line"></span></div>
+      <h2 class="section-title">Restaurants that <em>transformed.</em></h2>
+    </div>
+    <div class="testimonials-grid" id="testGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PRICING
+══════════════════════════════════════════ -->
+<section id="pricing" class="pricing-section">
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>Pricing<span class="label-line"></span></div>
+      <h2 class="section-title">Invest in your <em>growth.</em></h2>
+      <p class="section-sub">Every plan pays for itself. Transparent pricing, zero surprises.</p>
+    </div>
+    <div class="price-toggle reveal">
+      <span class="pt-opt active" id="pmo">Monthly</span>
+      <div class="pt-switch" id="ptSwitch" onclick="toggleYearly()"><div class="pt-knob"></div></div>
+      <span class="pt-opt" id="pyr">Yearly <span style="color:var(--green);font-size:.72rem">Save 25%</span></span>
+    </div>
+    <div class="price-grid reveal d1" id="priceGrid"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     INTEGRATIONS
+══════════════════════════════════════════ -->
+<section class="integrations-section" style="padding:6rem 0">
+  <div class="container">
+    <div class="tc reveal">
+      <div class="section-label" style="justify-content:center"><span class="label-line"></span>Integrations<span class="label-line"></span></div>
+      <h2 class="section-title">Connects to <em>everything</em><br>you already use.</h2>
+    </div>
+    <div class="int-grid reveal d1">
+      <div class="int-cell"><div class="int-icon">💳</div><div class="int-name">Stripe</div></div>
+      <div class="int-cell"><div class="int-icon">📦</div><div class="int-name">Tally</div></div>
+      <div class="int-cell"><div class="int-icon">🛵</div><div class="int-name">Swiggy</div></div>
+      <div class="int-cell"><div class="int-icon">🍕</div><div class="int-name">Zomato</div></div>
+      <div class="int-cell"><div class="int-icon">💬</div><div class="int-name">WhatsApp</div></div>
+      <div class="int-cell"><div class="int-icon">💰</div><div class="int-name">Razorpay</div></div>
+      <div class="int-cell"><div class="int-icon">📊</div><div class="int-name">QuickBooks</div></div>
+      <div class="int-cell"><div class="int-icon">🎯</div><div class="int-name">Meta Ads</div></div>
+      <div class="int-cell"><div class="int-icon">📱</div><div class="int-name">Google Pay</div></div>
+      <div class="int-cell"><div class="int-icon">🧾</div><div class="int-name">Zoho Books</div></div>
+      <div class="int-cell"><div class="int-icon">📧</div><div class="int-name">Mailchimp</div></div>
+      <div class="int-cell"><div class="int-icon">🤝</div><div class="int-name">HubSpot</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CTA
+══════════════════════════════════════════ -->
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-content">
+    <h2 class="cta-title reveal">The operating system your restaurant <em>deserves</em> — is ready.</h2>
+    <p class="cta-sub reveal d1">Join 12,000+ restaurants already running smarter. Setup in 30 minutes. Results from Day 1.</p>
+    <div class="hero-actions reveal d2">
+      <button class="btn-gold">Start Your Free 30-Day Trial</button>
+      <button class="btn-outline">Talk to Sales</button>
+    </div>
+    <div class="cta-meta reveal d3">No credit card required · Cancel anytime · 24/7 onboarding support</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">ORION<span>.</span></div>
+      <div class="footer-tagline">The complete intelligence layer for modern restaurant operations. From a single café to 500 locations.</div>
+      <div class="footer-social">
+        <div class="fsoc">𝕏</div>
+        <div class="fsoc">in</div>
+        <div class="fsoc">▶</div>
+        <div class="fsoc">📸</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Product</div>
+      <a href="#">POS & Billing</a>
+      <a href="#">AI Analytics</a>
+      <a href="#">Inventory</a>
+      <a href="#">Online Ordering</a>
+      <a href="#">Staff & Payroll</a>
+      <a href="#">KDS</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Solutions</div>
+      <a href="#">Fine Dining</a>
+      <a href="#">Cafés</a>
+      <a href="#">Cloud Kitchens</a>
+      <a href="#">QSR Chains</a>
+      <a href="#">Bars & Pubs</a>
+      <a href="#">Franchises</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Company</div>
+      <a href="#">About</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Partners</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Support</div>
+      <a href="#">Documentation</a>
+      <a href="#">API Reference</a>
+      <a href="#">Status</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 ORION Technologies Pvt. Ltd.</div>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Security</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════ -->
+<script>
+/* ── CURSOR ── */
+const dot=document.getElementById('cursor-dot');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px'});
+(function animateRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animateRing)})();
+document.querySelectorAll('button,a,.feat-card,.dn-item,.int-cell,.tcard,.pc,.photo-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-expand'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-expand'));
+});
+
+/* ── INTRO ── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    const intro=document.getElementById('intro');
+    intro.classList.add('fade-out');
+    setTimeout(()=>{intro.style.display='none'},1200);
+  },2500);
+});
+
+/* ── NAV SCROLL ── */
+const nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>40);
+  const pct=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  document.getElementById('scroll-prog').style.width=pct+'%';
+});
+
+/* ── REVEAL OBSERVER ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── FEATURES ── */
+const feats=[
+  {i:'🧾',n:'Smart POS & Billing',d:'Lightning-fast billing with AI upsell prompts, split bills, multi-payment, and GST auto-calculation.',t:'₹847 billed in 3.2s'},
+  {i:'🧠',n:'AI-Powered Analytics',d:'Predictive insights, revenue forecasting, and anomaly detection that finds money you didn\'t know you were losing.',t:'94.2% accuracy'},
+  {i:'📦',n:'Inventory Automation',d:'Real-time stock tracking, auto-reorder, supplier management, and computer-vision wastage detection.',t:'2.1% wastage rate'},
+  {i:'📱',n:'QR & Online Ordering',d:'Contactless dine-in QR ordering, delivery platform sync, and your own branded ordering experience.',t:'1,240 QR orders today'},
+  {i:'👨‍🍳',n:'Kitchen Display System',d:'Real-time ticket management, prep timers, automated station routing, and colour-coded urgency levels.',t:'Avg prep: 11.4 min'},
+  {i:'🏢',n:'Multi-Outlet Management',d:'Manage 500 locations from a single dashboard — central menus, consolidated reports, per-outlet controls.',t:'500 outlets synced'},
+  {i:'❤️',n:'Customer Loyalty',d:'AI-personalized rewards, birthday triggers, lapsed-customer campaigns, and retention scoring.',t:'72% retention rate'},
+  {i:'👥',n:'Staff & Payroll',d:'Attendance tracking, shift scheduling, performance analytics, and one-click payroll processing.',t:'32 staff on shift'},
+  {i:'🤝',n:'Vendor Management',d:'Supplier catalogues, purchase orders, payment tracking, and intelligent price comparison.',t:'18 active vendors'},
+  {i:'💸',n:'Expense Tracking',d:'Categorize, approve, and analyze every expense with automated GST reconciliation and instant P&L.',t:'P&L auto-generated'},
+  {i:'📊',n:'Real-Time Reports',d:'300+ custom report types — revenue, ops, customer insights — delivered before you even ask.',t:'Live · 300+ reports'},
+  {i:'💬',n:'WhatsApp Ordering',d:'Let customers order on WhatsApp with your AI-powered menu bot and built-in payment flow.',t:'4.1K orders/month'},
+  {i:'🍽️',n:'Dynamic Menu Management',d:'Live pricing, availability toggles, A/B menu tests, and AI-driven dish performance optimization.',t:'Updated in 2s'},
+  {i:'✨',n:'AI Business Insights',d:'ARIA proactively surfaces pricing gaps, upsell windows, and opportunities you\'d never find manually.',t:'3 insights today'},
+  {i:'📡',n:'Offline Mode',d:'Full POS functionality when internet fails. Data syncs automatically the moment you\'re back online.',t:'Offline-first'},
+  {i:'🏷️',n:'Tax & Compliance',d:'Auto-GST, e-invoice generation, FSSAI compliance, and one-click tax filing exports. Fully automated.',t:'GST auto-filed'},
+  {i:'🌐',n:'Franchise Management',d:'Brand standards enforcement, royalty tracking, franchise-level analytics, and territory management.',t:'127 franchise brands'},
+  {i:'🔮',n:'Predictive Restocking',d:'Computer vision detects inventory levels live. ORION orders before you run out — every single time.',t:'0 stockouts/month'},
+];
+const fg=document.getElementById('featuresGrid');
+feats.forEach(f=>{
+  const c=document.createElement('div');c.className='feat-card reveal';
+  c.innerHTML=`<span class="feat-icon">${f.i}</span><div class="feat-name">${f.n}</div><div class="feat-desc">${f.d}</div><div class="feat-tag">${f.t}</div>`;
+  fg.appendChild(c);
+  obs.observe(c);
+});
+
+/* ── DASHBOARD BARS ── */
+const barHeights=[18,14,12,28,42,62,78,100,88,72,55,38];
+const barColors=['rgba(200,169,110,.18)','rgba(200,169,110,.18)','rgba(200,169,110,.18)','rgba(200,169,110,.25)','rgba(200,169,110,.35)','rgba(200,169,110,.45)','rgba(200,169,110,.55)','rgba(200,169,110,.85)','rgba(200,169,110,.65)','rgba(200,169,110,.5)','rgba(200,169,110,.38)','rgba(200,169,110,.28)'];
+const bc=document.getElementById('barChart');
+barHeights.forEach((h,i)=>{
+  const b=document.createElement('div');b.className='b';
+  b.style.height=h+'%';b.style.background=barColors[i];
+  bc.appendChild(b);
+});
+// Live counter flicker
+let oc=847;
+setInterval(()=>{
+  oc+=Math.floor(Math.random()*4)-1;
+  if(oc<800)oc=800;
+  const el=document.getElementById('liveOrderCount');
+  if(el)el.textContent=oc;
+},4000);
+
+/* ── INDUSTRIES ── */
+const inds=[
+  {name:'Fine Dining',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=80',tag:'Premium · Reservation-Led',title:'Crafted for\nFine Dining.',desc:'Course-by-course pacing, sommelier notes, private dining management, and white-glove guest profiles that remember every preference.',stats:[{v:'₹3,200',l:'Avg cover value'},{v:'94%',l:'Table utilisation'}],chips:['Koramangala: 34 covers tonight','Wine pairing: Active — 4 tables','Anniversary setup: Table 8']},
+  {name:'Cafés',img:'https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=900&q=80',tag:'Quick Service · High Volume',title:'Built for\nCafés & Bistros.',desc:'Barista-speed billing, takeaway tracking, loyalty stamp cards, and smart inventory for perishable ingredients.',stats:[{v:'2.3min',l:'Avg order time'},{v:'68%',l:'Repeat customers'}],chips:['Cold Brew trending +220%','43 loyalty redeems today','Morning rush: 148 orders 8–11AM']},
+  {name:'Cloud Kitchens',img:'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=900&q=80',tag:'Delivery-First · Multi-Brand',title:'Engineered for\nCloud Kitchens.',desc:'Multi-brand management, delivery platform aggregation, packaging cost tracking, and kitchen throughput optimization from one screen.',stats:[{v:'8.2min',l:'Prep to dispatch'},{v:'₹18L',l:'Daily GMV'}],chips:['Swiggy: 48 live orders','Zomato: 31 live orders','Avg dispatch: 8.4 min']},
+  {name:'QSR Chains',img:'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=900&q=80',tag:'Speed · Scale · Consistency',title:'Optimized for\nQSR at Scale.',desc:'Franchise-ready POS, drive-thru integration, digital menu boards, and brand-standard enforcement across hundreds of locations.',stats:[{v:'90 sec',l:'Service time'},{v:'500+',l:'Outlets synced'}],chips:['Digital menu: Updated live','Drive-thru avg: 87 seconds','Best outlet: MG Road #12']},
+  {name:'Bars & Pubs',img:'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900&q=80',tag:'Late Night · High Margin',title:'Designed for\nBars & Nightlife.',desc:'Tab management, speed order mode, cellar inventory with Brix tracking, and automated last-call reminders to maximise every session.',stats:[{v:'₹680',l:'Avg tab size'},{v:'78%',l:'Beverage margin'}],chips:['Happy hour: 6 active tables','Spirits margin: 78.3%','Live event revenue: +₹42K']},
+  {name:'Bakeries',img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80',tag:'Batch Production · Fresh Daily',title:'Made for\nBakeries.',desc:'Batch production scheduling, shelf-life tracking, daily fresh bake lists, and end-of-day markdown automation to minimise waste.',stats:[{v:'1.8%',l:'Daily wastage'},{v:'₹8,400',l:'Avg daily sale'}],chips:['Croissants: 180 baked today','Markdown at 6PM: 23 items','Wholesale orders: 4 active']},
+];
+const pills=document.getElementById('indPills');
+const body=document.getElementById('indBody');
+function renderInd(i){
+  const d=inds[i];
+  body.innerHTML=`
+    <div class="ind-img reveal">
+      <img src="${d.img}" alt="${d.name}"/>
+      <div class="ind-img-overlay"></div>
+      <div class="ind-metrics-float">
+        ${d.chips.map(c=>`<div class="imf-chip">${c}</div>`).join('')}
+      </div>
+    </div>
+    <div class="ind-content reveal d2">
+      <div class="ind-badge">✦ ${d.tag}</div>
+      <h3 class="ind-title">${d.title.replace('\n','<br>')}</h3>
+      <p class="ind-desc">${d.desc}</p>
+      <div class="ind-stats">
+        ${d.stats.map(s=>`<div><div class="is-val">${s.v}</div><div class="is-lbl">${s.l}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:.75rem;margin-top:1rem">
+        <button class="btn-gold" style="font-size:.78rem;padding:.7rem 1.5rem">Explore ${d.name} Solution →</button>
+      </div>
+    </div>`;
+  document.querySelectorAll('#indBody .reveal').forEach(el=>obs.observe(el));
+}
+inds.forEach((ind,i)=>{
+  const p=document.createElement('button');p.className='ind-pill'+(i===0?' active':'');
+  p.textContent=ind.name;
+  p.onclick=()=>{document.querySelectorAll('.ind-pill').forEach(x=>x.classList.remove('active'));p.classList.add('active');renderInd(i)};
+  pills.appendChild(p);
+});
+renderInd(0);
+
+/* ── TESTIMONIALS ── */
+const tests=[
+  {q:'ORION didn\'t just improve operations — it <strong>transformed our entire business model</strong>. We opened 3 new outlets in 6 months because managing them feels effortless.',name:'Vikram Sethi',role:'CEO, Spice Garden — 12 outlets',av:'VS',color:'#c8a96e',metric:'₹2.3Cr',ml:'Monthly Revenue'},
+  {q:'ARIA predicted a 40% weekend surge 3 days out. We were perfectly stocked. Our competitors were scrambling. <strong>We were selling out.</strong>',name:'Aishwarya Menon',role:'Co-founder, Lumina Café — 8 cities',av:'AM',color:'#2dd4c0',metric:'+38%',ml:'Revenue Growth'},
+  {q:'We tried 4 other POS systems. Nothing comes close to ORION. The depth of analytics alone is worth <strong>5× the subscription cost</strong>. It genuinely thinks for you.',name:'Rohan Kapoor',role:'Director, Grillhaus QSR — 47 outlets',av:'RK',color:'#4ade80',metric:'47→120',ml:'Outlets Scaled'},
+];
+const tg=document.getElementById('testGrid');
+tests.forEach(t=>{
+  const c=document.createElement('div');c.className='tcard reveal';
+  c.innerHTML=`<div class="tcard-quote">"</div><p class="tcard-text">"${t.q}"</p><div class="tcard-person"><div class="tcard-avatar" style="background:${t.color}20;color:${t.color}">${t.av}</div><div><div class="tcard-name">${t.name}</div><div class="tcard-role">${t.role}</div></div></div><div class="tcard-metric"><div class="tm-val">${t.metric}</div><div class="tm-lbl">${t.ml}</div></div>`;
+  tg.appendChild(c);
+  obs.observe(c);
+});
+
+/* ── PRICING ── */
+let yearly=false;
+const plans=[
+  {plan:'Starter',price:2999,desc:'Perfect for a single-outlet restaurant ready to operate smarter.',feats:['POS & Billing','Basic Analytics','Inventory Tracking','QR Ordering','Staff Attendance','Email Support'],btn:'Get Started',fill:false},
+  {plan:'Growth',price:7499,desc:'For growing restaurants needing AI insights, multi-outlet, and advanced automation.',feats:['Everything in Starter','AI Copilot — ARIA','Multi-outlet (up to 10)','Advanced Analytics','Customer Loyalty','30+ Integrations','WhatsApp Ordering','Priority Support'],btn:'Start Free Trial',fill:true,featured:true},
+  {plan:'Enterprise',price:null,desc:'For large chains and franchise groups needing custom infrastructure and dedicated support.',feats:['Everything in Growth','Unlimited outlets','Custom AI models','Franchise Management','Dedicated Account Manager','99.99% SLA guarantee','White-label options','Custom Integrations'],btn:'Talk to Sales',fill:false},
+];
+function renderPricing(){
+  const pg=document.getElementById('priceGrid');pg.innerHTML='';
+  document.getElementById('ptSwitch').className='pt-switch'+(yearly?' on':'');
+  document.getElementById('pmo').className='pt-opt'+(yearly?'':' active');
+  document.getElementById('pyr').className='pt-opt'+(yearly?' active':'');
+  plans.forEach(p=>{
+    const price=p.price?(yearly?`<sup>₹</sup>${Math.round(p.price*.75).toLocaleString('en-IN')}<sub>/mo</sub>`:`<sup>₹</sup>${p.price.toLocaleString('en-IN')}<sub>/mo</sub>`):'Custom';
+    const el=document.createElement('div');el.className='pc'+(p.featured?' featured':'');
+    el.innerHTML=`${p.featured?'<div class="pc-badge">Most Popular</div>':''}<div class="pc-plan">${p.plan}</div><div class="pc-price">${price}</div>${p.price&&yearly?`<div style="font-size:.7rem;color:var(--green);margin-top:.35rem;font-family:var(--f-mono)">Save ₹${Math.round(p.price*.25*12).toLocaleString('en-IN')}/yr</div>`:''}<div class="pc-desc">${p.desc}</div><ul class="pc-feats">${p.feats.map(f=>`<li class="pc-feat"><div class="pf-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>${f}</li>`).join('')}</ul><button class="pc-btn ${p.fill?'pc-btn-fill':'pc-btn-outline'}">${p.btn}</button>`;
+    pg.appendChild(el);
+  });
+}
+renderPricing();
+function toggleYearly(){yearly=!yearly;renderPricing()}
+</script>
+</body>
+</html>
